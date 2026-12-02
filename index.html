@@ -170,13 +170,13 @@
   .item.mse .note .more{color:var(--t-mse)}
   .count{display:block; text-align:right; font-size:.78rem; color:var(--muted); min-height:1.2em}
   .arow{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
-  .editbtn{
+  .editbtn, .annbtn{
     appearance:none; cursor:pointer; padding:4px 12px;
     display:inline-flex; align-items:center; gap:6px;
     background:rgba(255,255,255,.08); color:var(--ink); font:inherit; font-size:.82rem;
     border:1px solid var(--line); border-radius:99px;
   }
-  .editbtn:hover{background:rgba(255,255,255,.17)}
+  .editbtn:hover, .annbtn:hover{background:rgba(255,255,255,.17)}
   li.item.editing .date, li.item.editing .name, li.item.editing .soon{display:none}
   li.item.editing{flex-wrap:wrap}
   li.item.editing .info{flex-basis:100%}
@@ -295,6 +295,32 @@
     font-size:.95rem; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,.45);
   }
   #toast.show{opacity:1; transform:translate(-50%,0)}
+  #toast{z-index:60}
+
+  /* okno „Oznámit ve skupině“ (jen správce) */
+  .modal{
+    position:fixed; inset:0; z-index:50; display:flex; align-items:flex-end; justify-content:center;
+    background:rgba(8,6,20,.72); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  }
+  .modal .sheet{
+    width:100%; max-width:480px; max-height:100%; overflow:auto;
+    padding:20px 18px calc(18px + env(safe-area-inset-bottom));
+    background:#1a1433; border:1px solid var(--line); border-bottom:0; border-radius:22px 22px 0 0;
+    box-shadow:0 -10px 40px rgba(0,0,0,.45);
+  }
+  @media (min-width:600px){
+    .modal{align-items:center; padding:20px}
+    .modal .sheet{border-radius:22px; border-bottom:1px solid var(--line)}
+  }
+  .modal h2{margin:0 0 6px; font-size:1.1rem; font-weight:800; letter-spacing:0; text-transform:none}
+  .modal .annmsg{margin:0 0 14px; font-size:.88rem; color:#8af7cf}
+  .modal textarea{min-height:104px; resize:vertical}
+  .modal .row{display:flex; gap:8px; margin-top:14px}
+  .modal .row .btn{flex:1 1 auto}
+  .modal .annclose{
+    display:block; margin:12px auto 0; padding:8px 14px; background:none; border:0; cursor:pointer;
+    color:var(--muted); font:inherit; font-size:.9rem; text-decoration:underline;
+  }
   [hidden]{display:none !important}
 
   @media (max-width:480px){
@@ -324,7 +350,7 @@
 <header class="hero">
   <div class="hero-bg" aria-hidden="true"></div>
   <div class="hero-inner">
-    <p class="eyebrow">Zpěvník pro scholy plus</p>
+    <p class="eyebrow">Zpěvník pro scholy</p>
     <h1>Playlisty pro<br><span class="ga">chvály</span> a <span class="gb">mše</span></h1>
     <p class="sub">Stáhni si playlist a otevři ho v aplikaci Zpěvník pro scholy.</p>
   </div>
@@ -419,6 +445,18 @@
     <p class="author">Autor: David Hlosta</p>
   </footer>
 </main>
+<div class="modal" id="ann" role="dialog" aria-modal="true" aria-labelledby="annTitle" hidden>
+  <div class="sheet">
+    <h2 id="annTitle">Oznámit ve skupině</h2>
+    <p class="annmsg" id="annInfo" hidden></p>
+    <label class="f"><span>Zpráva</span><textarea id="annText" rows="4"></textarea></label>
+    <div class="row">
+      <button type="button" class="btn" id="annSend">Odeslat…</button>
+      <button type="button" class="btn ghost" id="annCopy">Zkopírovat</button>
+    </div>
+    <button type="button" class="annclose" id="annClose">Teď ne</button>
+  </div>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <noscript><p style="text-align:center">Pro zobrazení playlistů je potřeba zapnout JavaScript.</p></noscript>
@@ -452,6 +490,7 @@
     jine:   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
     note:   '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
     edit:   '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+    share:  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>',
     dl:     '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>'
   };
 
@@ -1033,6 +1072,13 @@
         edit.setAttribute('aria-label', 'Upravit playlist ' + it.title);
         edit.addEventListener('click', () => { editingPath = it.path; render(); });
         row.append(edit);
+        const ann = document.createElement('button');
+        ann.type = 'button';
+        ann.className = 'annbtn';
+        ann.innerHTML = ICON.share + '<span>Oznámit</span>';
+        ann.setAttribute('aria-label', 'Oznámit playlist ' + it.title + ' ve skupině');
+        ann.addEventListener('click', () => openAnnounce(it));
+        row.append(ann);
         info.append(row);
       }
     }
@@ -1333,9 +1379,10 @@
       }
       resetUpload();
       setFilter(cat);
-      toast(noteFailed
+      const doneMsg = noteFailed
         ? 'Playlist je nahraný, ale poznámku se nepodařilo uložit. Přidej ji tlačítkem u playlistu.'
-        : 'Hotovo, playlist je nahraný. Na stránce bude do minuty.');
+        : 'Playlist je nahraný. Na stránce bude do minuty.';
+      if (it) openAnnounce(it, doneMsg); else toast(doneMsg);
     } catch (err) {
       if (err.auth) { toast(err.message); return; }
       showErr($('formerr'), err.message || 'Nahrání se nepovedlo.');
@@ -1367,6 +1414,61 @@
       toast('Smazání se nepovedlo.');
     }
   }
+
+  /* ---------- Oznámení do skupiny (WhatsApp, Messenger…) ---------- */
+  // Web nemůže psát do skupin sám. Připraví zprávu a otevře nabídku sdílení; skupinu vybere a odešle správce.
+  function announceText(it) { return 'Nový playlist: ' + it.title + '\nStáhnout: ' + pageUrl(); }
+
+  let annReturnFocus = null;
+  function openAnnounce(it, info) {
+    $('annText').value = announceText(it);
+    const i = $('annInfo');
+    i.textContent = info || '';
+    i.hidden = !info;
+    $('annTitle').textContent = info ? 'Oznámit ve skupině?' : 'Oznámit ve skupině';
+    $('annCopy').textContent = 'Zkopírovat';
+    annReturnFocus = document.activeElement;
+    $('ann').hidden = false;
+    document.body.style.overflow = 'hidden';
+    $('annSend').focus();
+  }
+  function closeAnnounce() {
+    if ($('ann').hidden) return;
+    $('ann').hidden = true;
+    document.body.style.overflow = '';
+    if (annReturnFocus && document.contains(annReturnFocus)) annReturnFocus.focus();
+    annReturnFocus = null;
+  }
+  $('annClose').addEventListener('click', closeAnnounce);
+  $('ann').addEventListener('click', e => { if (e.target === $('ann')) closeAnnounce(); });
+  document.addEventListener('keydown', e => {
+    if ($('ann').hidden) return;
+    if (e.key === 'Escape') { closeAnnounce(); return; }
+    if (e.key === 'Tab') {                          // fokus zůstane uvnitř okna
+      const f = [...$('ann').querySelectorAll('button, textarea')].filter(el => !el.disabled && el.offsetParent);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  $('annSend').addEventListener('click', async () => {
+    const text = $('annText').value.trim();
+    if (!text) { toast('Napiš nejdřív zprávu.'); return; }
+    const wa = () => window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+    if (navigator.share) {
+      try { await navigator.share({ text }); closeAnnounce(); }
+      catch (e) { if (!e || e.name !== 'AbortError') wa(); }   // zavřel-li nabídku sám, okno zůstane
+      return;
+    }
+    wa();                                           // počítač bez nabídky sdílení: WhatsApp
+  });
+  $('annCopy').addEventListener('click', async () => {
+    const b = $('annCopy');
+    try { await copyText($('annText').value); b.textContent = 'Zkopírováno ✓'; }
+    catch (e) { b.textContent = 'Označ text a zkopíruj'; }
+    setTimeout(() => { b.textContent = 'Zkopírovat'; }, 2500);
+  });
 
   /* ---------- Start ---------- */
   $('refresh').addEventListener('click', loadList);
