@@ -1434,18 +1434,18 @@
   const WD_NA = ['neděli', 'pondělí', 'úterý', 'středu', 'čtvrtek', 'pátek', 'sobotu'];   // „na středu“ (4. pád), pořadí jako Date.getDay()
   const MONTH_GEN = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
   function announceText(it) {
-    let head = 'přibyl nový playlist';                        // bez data
+    let head = 'Nový playlist';                               // bez data
     if (it.date) {
       const [y, m, d] = it.date.split('-').map(Number);
       const day = d + '. ' + MONTH_GEN[m - 1];
       if (it.inferred) {
-        head = 'přibyl playlist na ' + day;                   // rok se jen odhadl, den v týdnu proto neuvádíme
+        head = 'Nový playlist na ' + day;                     // rok se jen odhadl, den v týdnu proto neuvádíme
       } else {
         const wd = WD_NA[new Date(y, m - 1, d).getDay()];
-        head = 'přibyl playlist na ' + wd + ' ' + day + (y !== new Date().getFullYear() ? ' ' + y : '');
+        head = 'Nový playlist na ' + wd + ' ' + day + (y !== new Date().getFullYear() ? ' ' + y : '');
       }
     }
-    return 'Ahoj všichni, ' + head + ': ' + it.title + '\nStáhnete ho tady: ' + pageUrl();
+    return head + ': ' + it.title + '\nStáhnete ho tady: ' + pageUrl();
   }
 
   let annReturnFocus = null;
